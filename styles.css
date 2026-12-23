@@ -95,3 +95,7 @@ button:hover,
     color: var(--muted);
     white-space: nowrap;
 }
+button.on {
+    border-color: var(--accent);
+    color: var(--accent);
+}

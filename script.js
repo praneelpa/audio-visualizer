@@ -7,12 +7,15 @@ const scrubber = document.getElementById('scrubber');
 const timer = document.getElementById('timer');
 const statusTxt = document.getElementById('status');
 const playerBar = document.getElementById('player');
+const micToggle = document.getElementById('micToggle');
 
 let ac;
 let analyser;
 let bins;
 let wave;
 let using = ''; // file or mic
+let micNode;
+let stream;
 
 function resize() {
     const dpr = window.devicePixelRatio || 1;
@@ -97,7 +100,23 @@ function loop() {
     const h = window.innerHeight;
     ctx.fillStyle='#0e0e10';
     ctx.fillRect(0,0,w,h);
-    if (!analyser || song.paused) return;
+    if (!using || (using === 'file' && song.paused)) return;
     bars(w,h);
 }
 loop();
+micToggle.addEventListener('click', async () => {
+    try {
+        setupAudio();
+        song.pause();
+        stream = await navigator.mediaDevices.getUserMedia({audio: true});
+        micNode = ac.createMediaStreamSource(stream);
+        micNode.connect(analyser);
+
+        using = 'mic';
+        playerBar.classList.add('hidden');
+        micToggle.classList.add('on');
+        statusTxt.textContent = 'mic live';
+    } catch (err) {
+        statusTxt.textContent = 'mic blocked';
+    }
+});
