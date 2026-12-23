@@ -1,0 +1,64 @@
+* {
+    box-sizing: border-box;
+    margin:0;
+    padding:0;
+}
+:root {
+    --bg: #0e0e10;
+    --fg: #e8e8e6;
+    --muted: #6e6e73;
+    --border: #26262a;
+    --accent: #ff5a36;
+}
+body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    overflow: hidden;
+    user-select: none;
+}
+#canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    display: block;
+}
+.top-bar {
+    position: fixed;
+    top: 24px;
+    left: 28px;
+    right: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+}
+.title h1 {
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+}
+#status {
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+.controls {
+    display: flex;
+    gap: 10px;
+}
+button, 
+.file-btn {
+    background: transparent;
+    color: var(--fg);
+    border: 1px solid var(--border);
+    padding: 7px 13px;
+    font-family: inherit;
+    font-size: 0.80rem;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s
+}
+button:hover,
+.file-btn:hover {
+    border-color: var(--fg);
+}
