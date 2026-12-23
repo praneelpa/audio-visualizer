@@ -59,3 +59,29 @@ function secToMin(s) {
     const secs = Math.floor(s%60).toString().padStart(2, '0');
     return `${mins}:${secs}`;
 }
+
+function bars(w,h) {
+    analyser.getByteFrequencyData(bins);
+    const numBars = 72;
+    const spacing = 4;
+    const maxW = Math.min(w*0.72, 760);
+    const bw = (maxW - spacing * (numBars-1)) / numBars;
+    const offsetX = (w-maxW) / 2;
+    ctx.fillStyle='#e8e8e6';
+    for (let i =0; i<numBars;i++) {
+        const level = bins[i] / 255;
+        const bh = Math.max(2,level*h*0.42);
+        const x = offsetX + i *(bw + spacing);
+        ctx.fillRect(x,h-bh-90,bw,bh);
+    }
+}
+function loop() {
+    requestAnimationFrame(loop);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    ctx.fillStyle='#0e0e10';
+    ctx.fillRect(0,0,w,h);
+    if (!analyser || song.paused) return;
+    bars(w,h);
+}
+loop();
