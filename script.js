@@ -8,6 +8,8 @@ const timer = document.getElementById('timer');
 const statusTxt = document.getElementById('status');
 const playerBar = document.getElementById('player');
 const micToggle = document.getElementById('micToggle');
+const viewBtns = document.querySelectorAll('.view-btn');
+
 
 let ac;
 let analyser;
@@ -17,6 +19,7 @@ let wave;
 let using = ''; // file or mic
 let micNode;
 let stream;
+let currentView = 'bars';
 
 function resize() {
     const dpr = window.devicePixelRatio || 1;
@@ -84,6 +87,13 @@ function secToMin(s) {
     const secs = Math.floor(s%60).toString().padStart(2, '0');
     return `${mins}:${secs}`;
 }
+viewBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+        viewBtns.forEach((b) => b.classList.remove('on'));
+        btn.classList.add('on');
+        currentView = btn.dataset.view;
+    });
+});
 
 function bars(w,h) {
     analyser.getByteFrequencyData(bins);
@@ -92,22 +102,65 @@ function bars(w,h) {
     const maxW = Math.min(w*0.72, 760);
     const bw = (maxW - spacing * (numBars-1)) / numBars;
     const offsetX = (w-maxW) / 2;
-    ctx.fillStyle='#e8e8e6';
+    const centerY = h/2;
     for (let i =0; i<numBars;i++) {
         const level = bins[i] / 255;
         const bh = Math.max(2,level*h*0.42);
-        const x = offsetX + i *(bw + spacing);
+        const x = offsetX + i * (bw + spacing);
+        ctx.fillStyle = level > 0.72 ? '#ff5a36' : '#e8e8e6';
         ctx.fillRect(x,h-bh-90,bw,bh);
     }
+}
+function oscilloscope(w,h) {
+    analyser.getByteTimeDomainData(wave);
+    ctx.beginPath();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#e8e8e6';
+    const step = w/wave.length;
+    for (let i =0; i < wave.length; i++) {
+        const sample = (wave[i] - 128) / 128;
+        const x = i * step;
+        const y = h/2 + sample * (h * 0.3);
+        if (i === 0) ctx.moveTo(x,y);
+        else ctx.lineTo(x,y);
+    }
+    ctx.stroke()
+}
+function circle(w,h) {
+    analyser.getByteFrequencyData(bins);
+    const cx = w/2;
+    const cy=h/2;
+    const baseR = Math.min(w,h) * 0.10;
+    const pts = 120;
+    ctx.beginPath();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#e8e8e6';
+    for(let i = 0; i < pts; i++) {
+        const idx = i % pts;
+        const theta = (idx/pts) * Math.PI * 2 - Math.PI / 2;
+        const bump = (bins[idx]/255) * 90;
+        const r = baseR + bump;
+        const x = cx + Math.cos(theta) * r;
+        const y = cy + Math.sin(theta) * r;
+        if (i === 0) ctx.moveTo(x,y);
+        else ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    ctx.stroke();
 }
 function loop() {
     requestAnimationFrame(loop);
     const w = window.innerWidth;
     const h = window.innerHeight;
-    ctx.fillStyle='#0e0e10';
+    ctx.fillStyle='rgba(14,14,16,0.35)';
     ctx.fillRect(0,0,w,h);
-    if (!using || (using === 'file' && song.paused)) return;
-    bars(w,h);
+    if (!using || (using === 'file' && song.paused)) {
+        flatLine(w,h);
+        return;
+    }
+    if (currentView === 'bars') bars(w,h);
+    else if (currentView === 'wave') oscilloscope(w,h);
+    else circle(w,h);
 }
 loop();
 micToggle.addEventListener('click', async () => {

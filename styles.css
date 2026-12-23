@@ -99,3 +99,26 @@ button.on {
     border-color: var(--accent);
     color: var(--accent);
 }
+.modes {
+    position: fixed;
+    left: 28px;
+    bottom: 28px;
+    display: flex;
+    gap: 8px;
+    z-index: 10;
+}
+.modes button {
+    padding: 5px 10px;
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+.modes button.on {
+    color: var(--fg);
+    border-color: var(--fg);
+}
+@media (max-width: 720px) {
+    .modes {
+        top: 76px;
+        bottom: auto;
+    }
+}
