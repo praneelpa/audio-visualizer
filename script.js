@@ -48,7 +48,7 @@ filePicker.addEventListener('change', (e) => {
     if (!f) return;
 
     setupAudio();
-
+    killMic();
     song.src = URL.createObjectURL(f);
     if (!songNode) {
         songNode = ac.createMediaElementSource(song);
@@ -75,7 +75,7 @@ song.addEventListener('pause', () => {
 });
 song.addEventListener('timeupdate', () => {
     if (!song.duration) return;
-    song.currentTime = (song.currentTime / song.duration) * 100; 
+    scrubber.value = (song.currentTime / song.duration) * 100; 
     timer.textContent = `${secToMin(song.currentTime)} / ${secToMin(song.duration)}`;
 });
 scrubber.addEventListener('input', () => {
@@ -108,7 +108,7 @@ function bars(w,h) {
         const bh = Math.max(2,level*h*0.42);
         const x = offsetX + i * (bw + spacing);
         ctx.fillStyle = level > 0.72 ? '#ff5a36' : '#e8e8e6';
-        ctx.fillRect(x,h-bh-90,bw,bh);
+        ctx.fillRect(x,centerY - bh / 2,bw,bh);
     }
 }
 function oscilloscope(w,h) {
@@ -146,6 +146,14 @@ function circle(w,h) {
         else ctx.lineTo(x,y);
     }
     ctx.closePath();
+    ctx.stroke();
+}
+function flatLine(w, h) {
+    ctx.strokeStyle = '#26262a';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.15, h / 2);
+    ctx.lineTo(w * 0.85, h / 2);
     ctx.stroke();
 }
 function loop() {

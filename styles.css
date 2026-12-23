@@ -76,7 +76,7 @@ button:hover,
     border: 1px solid var(--border);
     z-index: 10;
 }
-.player-hidden {
+.player.hidden {
     display: none;
 }
 #playPause {
