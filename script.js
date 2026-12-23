@@ -11,28 +11,44 @@ const playerBar = document.getElementById('player');
 let ac;
 let analyser;
 let bins;
+let wave;
+let using = ''; // file or mic
 
 function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
 }
 window.addEventListener('resize', resize);
 resize();
 
+function setupAudio() {
+    if (!ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext) ();
+    analyser = ac.createAnalyser();
+    analyser.fftSize = 512;
+    analyser.smoothingTimeConstant = 0.82;
+    bins = new Uint8Array(analyser.frequencyBinCount);
+    wave = new Uint8Array(analyser.fftSize);
+    }
+    if (ac.state === 'suspended') {
+        ac.resume();
+    }
+}
 filePicker.addEventListener('change', (e) => {
     const f = e.target.files[0];
     if (!f) return;
 
-    ac = new (window.AudioContext || window.webkitAudioContext) ();
-    analyser = ac.createAnalyser();
-    analyser.fftSize = 512;
-    bins = new Uint8Array(analyser.frequencyBinCount);
+    setupAudio();
 
     song.src = URL.createObjectURL(f);
-    const src = ac.createMediaElementSource(song);
-    src.connect(analyser);
+    if (!songNode) {
+        songNode.ac.createMediaElementSource(song);
+    }
+    songNode.connect(analyser);
     analyser.connect(ac.destination);
-
+    using = 'file';
     playerBar.classList.remove('hidden');
     statusTxt.textContent = f.name.toLowerCase();
     song.play();
