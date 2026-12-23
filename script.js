@@ -11,6 +11,7 @@ const micToggle = document.getElementById('micToggle');
 
 let ac;
 let analyser;
+let songNode;
 let bins;
 let wave;
 let using = ''; // file or mic
@@ -47,7 +48,7 @@ filePicker.addEventListener('change', (e) => {
 
     song.src = URL.createObjectURL(f);
     if (!songNode) {
-        songNode.ac.createMediaElementSource(song);
+        songNode = ac.createMediaElementSource(song);
     }
     songNode.connect(analyser);
     analyser.connect(ac.destination);
@@ -71,7 +72,12 @@ song.addEventListener('pause', () => {
 });
 song.addEventListener('timeupdate', () => {
     if (!song.duration) return;
-    song.currentTime = (scrubber.value / 100) * song.duration; 
+    song.currentTime = (song.currentTime / song.duration) * 100; 
+    timer.textContent = `${secToMin(song.currentTime)} / ${secToMin(song.duration)}`;
+});
+scrubber.addEventListener('input', () => {
+    if(!song.duration) return;
+    song.currentTime=(scrubber.value/100) * song.duration;
 });
 function secToMin(s) {
     const mins = Math.floor(s/60);
@@ -105,9 +111,18 @@ function loop() {
 }
 loop();
 micToggle.addEventListener('click', async () => {
+    if (using === 'mic') {
+        killMic();
+        using = '';
+        statusTxt.textContent = 'idle';
+        return;
+    }
     try {
         setupAudio();
         song.pause();
+        if (songNode) songNode.disconnect();
+        analyser.disconnect();
+
         stream = await navigator.mediaDevices.getUserMedia({audio: true});
         micNode = ac.createMediaStreamSource(stream);
         micNode.connect(analyser);
@@ -118,5 +133,23 @@ micToggle.addEventListener('click', async () => {
         statusTxt.textContent = 'mic live';
     } catch (err) {
         statusTxt.textContent = 'mic blocked';
+    }
+});
+function killMic() {
+    if (micNode) {
+        micNode.disconnect();
+        micNode = null;
+    }
+    if (stream) {
+        stream.getTracks().forEach((track) => track.stop());
+        stream = null;
+    }
+    micToggle.classList.remove('on');
+}
+window.addEventListener('keydown', (e)=> {
+    if (e.code === "Space" && using==='file') {
+        e.preventDefault();
+        if (song.paused) song.play();
+        else song.pause();
     }
 });
